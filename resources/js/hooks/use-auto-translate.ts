@@ -72,7 +72,8 @@ export function useAutoTranslate(
                     !inFlightRef.current.has(text),
             );
 
-        if (toFetch.length === 0) {
+        const endpoint = translateBatch.url();
+        if (!endpoint || toFetch.length === 0) {
             return;
         }
 
@@ -83,7 +84,7 @@ export function useAutoTranslate(
         let completed = false;
         const controller = new AbortController();
 
-        void fetch(translateBatch.url(), {
+        void fetch(endpoint, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

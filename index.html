@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>irham.portfolio</title>
+
+        <script>
+            (function () {
+                const stored = localStorage.getItem('appearance') || 'system';
+                const prefersDark = window.matchMedia(
+                    '(prefers-color-scheme: dark)',
+                ).matches;
+                if (stored === 'dark' || (stored === 'system' && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                }
+            })();
+        </script>
+
+        <style>
+            html {
+                background-color: #2f4f4f;
+            }
+
+            html.dark {
+                background-color: #131c25;
+            }
+        </style>
+
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+        <link rel="preconnect" href="https://fonts.bunny.net" />
+        <link
+            rel="stylesheet"
+            href="https://fonts.bunny.net/css?family=jost:400,500,600,700&display=swap"
+        />
+    </head>
+    <body class="font-sans antialiased">
+        <div id="app"></div>
+        <script type="module" src="/resources/js/static/main.tsx"></script>
+    </body>
+</html>

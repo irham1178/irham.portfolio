@@ -44,6 +44,8 @@ export default defineConfig({
             'vendor/**',
             'node_modules/**',
             'public/**',
+            'resources/static-public/**',
+            'dist/**',
             'bootstrap/ssr/**',
             'tailwind.config.js',
             'resources/js/actions/**',
@@ -66,6 +68,7 @@ export default defineConfig({
         ignorePatterns: [
             '.github/**',
             'docs/**',
+            'dist/**',
             'composer.json',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
