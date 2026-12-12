@@ -29,6 +29,7 @@ import {
     formatExperiencePeriod,
     getExperienceYearOptions,
 } from '@/lib/experience';
+import { compressImageForUpload } from '@/lib/image-compress';
 import {
     normalizeEmail,
     normalizeWhatsApp,
@@ -244,24 +245,39 @@ export default function Dashboard({
         setPortfolioDialogOpen(open);
     };
 
-    const handlePortfolioImagesChange = (
+    const handlePortfolioImagesChange = async (
         event: ChangeEvent<HTMLInputElement>,
     ) => {
         const files = Array.from(event.target.files ?? []);
+        event.target.value = '';
         if (files.length === 0) {
             return;
         }
 
-        const added = files.map((file) => ({
+        const optimized = await Promise.all(
+            files.map((file) => compressImageForUpload(file)),
+        );
+
+        const added = optimized.map((file) => ({
             file,
             previewUrl: URL.createObjectURL(file),
         }));
+
+        setErrors((current) => {
+            const next = { ...current };
+            delete next.images;
+            for (const key of Object.keys(next)) {
+                if (key.startsWith('images.')) {
+                    delete next[key];
+                }
+            }
+            return next;
+        });
 
         setPortfolioForm((current) => ({
             ...current,
             newFiles: [...current.newFiles, ...added],
         }));
-        event.target.value = '';
     };
 
     const handleSavePortfolio = (event: FormEvent) => {
@@ -349,26 +365,34 @@ export default function Dashboard({
         setCertificateDialogOpen(open);
     };
 
-    const handleCertificateImageChange = (
+    const handleCertificateImageChange = async (
         event: ChangeEvent<HTMLInputElement>,
     ) => {
         const file = event.target.files?.[0];
+        event.target.value = '';
         if (!file) {
             return;
         }
+
+        const optimized = await compressImageForUpload(file);
 
         if (certificateForm.newFile) {
             URL.revokeObjectURL(certificateForm.newFile.previewUrl);
         }
 
+        setErrors((current) => {
+            const next = { ...current };
+            delete next.image;
+            return next;
+        });
+
         setCertificateForm((current) => ({
             ...current,
             newFile: {
-                file,
-                previewUrl: URL.createObjectURL(file),
+                file: optimized,
+                previewUrl: URL.createObjectURL(optimized),
             },
         }));
-        event.target.value = '';
     };
 
     const handleSaveCertificate = (event: FormEvent) => {
