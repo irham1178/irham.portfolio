@@ -11,6 +11,7 @@ import type {
     CertificateItem,
     ExperienceItem,
     PortfolioItem,
+    SkillGroupItem,
 } from '@/types/portfolio';
 import staticData from './data.json';
 import { useCurrentPath } from './inertia-shim';
@@ -24,6 +25,8 @@ function normalizePath(pathname: string): string {
 function StaticApp() {
     const pathname = normalizePath(useCurrentPath());
     const experiences = staticData.experiences as ExperienceItem[];
+    const skillGroups = ((staticData as { skillGroups?: SkillGroupItem[] })
+        .skillGroups ?? []) as SkillGroupItem[];
     const portfolios = staticData.portfolios as PortfolioItem[];
     const certificates = staticData.certificates as CertificateItem[];
     const translations = staticData.translations as Record<string, string>;
@@ -36,7 +39,11 @@ function StaticApp() {
                 translations={translations}
             />
         ) : (
-            <Home experiences={experiences} translations={translations} />
+            <Home
+                experiences={experiences}
+                skillGroups={skillGroups}
+                translations={translations}
+            />
         );
 
     return (

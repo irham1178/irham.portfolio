@@ -32,3 +32,9 @@ export type ExperienceItem = {
     title: string;
     description: string | null;
 };
+
+export type SkillGroupItem = {
+    id: number;
+    name: string;
+    items: string[];
+};

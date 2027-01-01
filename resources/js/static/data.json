@@ -35,25 +35,47 @@
         },
         {
             "id": 2,
-            "period": "Sep 2026 - Sekarang",
+            "period": "Sep - Des 2026",
             "start_month": 9,
             "start_year": 2026,
-            "end_month": null,
-            "end_year": null,
-            "is_current": true,
+            "end_month": 12,
+            "end_year": 2026,
+            "is_current": false,
             "title": "Asisten Dosen Praktikum",
             "description": "Membantu dosen dalam kegiatan perkuliahan serta membantu mahasiswa untuk aktif berdiskusi sehingga mereka lebih mudah memahami topik perkuliahan pada matakuliah Pemrograman Web."
         },
         {
             "id": 4,
-            "period": "Sep 2026 - Sekarang",
+            "period": "Sep - Des 2026",
             "start_month": 9,
             "start_year": 2026,
-            "end_month": null,
-            "end_year": null,
-            "is_current": true,
+            "end_month": 12,
+            "end_year": 2026,
+            "is_current": false,
             "title": "Manajer Proyek (PM)",
             "description": "Memimpin tim pengembang aplikasi website (Laravel + React) Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin yang beranggotakan 3 orang mahasiswa dan saling bekerjasama, serta berkolaborasi dengan pemangku jabatan fungsional fakultas."
+        }
+    ],
+    "skillGroups": [
+        {
+            "id": 1,
+            "name": "Teknologi",
+            "items": ["Laravel", "React", "Flutter"]
+        },
+        {
+            "id": 2,
+            "name": "Bahasa Pemrograman",
+            "items": ["HTML", "PHP", "TypeScript", "Dart"]
+        },
+        {
+            "id": 3,
+            "name": "Softskill",
+            "items": ["Critical Thinking", "Leadership", "Creativity"]
+        },
+        {
+            "id": 4,
+            "name": "Bahasa",
+            "items": ["Indonesia (Native)", "Inggris", "Arab"]
         }
     ],
     "portfolios": [
@@ -63,23 +85,23 @@
             "description": "Manajer Proyek (PM) dalam pembangunan website fakultas Sains dan Teknologi  UIN Sultan Maulana Hasanuddin Banten. Saat ini telah rampung 95% untuk Front-end websitenya",
             "images": [
                 {
-                    "id": 5,
-                    "url": "/media/portfolios/YZlKuFbZv9MMfuvNXRBIfu7eLjJ9ZTCiGqHRe7Md.png"
+                    "id": 18,
+                    "url": "/media/portfolios/JsWHJWkYnhhea9PGSUIVVNA0hYTuOltbc4PTJtLu.webp"
                 },
                 {
-                    "id": 6,
-                    "url": "/media/portfolios/sA2WOCUr4OOBBMpoLzHU8DdvXH9yEAYtMe3fF5Bg.png"
+                    "id": 19,
+                    "url": "/media/portfolios/FrLMCDX3PgIb6UHGiQGdBtDoUkIDqVRSLM6n1U3V.png"
                 },
                 {
-                    "id": 7,
-                    "url": "/media/portfolios/pso2TdsanGCSQbK2DTlbbPm2K2F376jujd35fPNy.png"
+                    "id": 20,
+                    "url": "/media/portfolios/aoyXNqXhIzfSv4401jYN5FqSvafKrQarcMyNRHlj.png"
                 },
                 {
-                    "id": 8,
-                    "url": "/media/portfolios/TY2JviAcjxYZ8ISSMAHdigXgfh1Uw2jAvTi8PXRf.webp"
+                    "id": 21,
+                    "url": "/media/portfolios/XXBtTbqcwk2CAnpYXOAgG8hZvYdMg4gSjove6bDG.webp"
                 }
             ],
-            "project_url": null,
+            "project_url": "https://web-fst-zeta.vercel.app/",
             "certificate_url": null
         },
         {
@@ -104,7 +126,36 @@
                     "url": "/media/portfolios/USlOpOwrSP6LbI28TcBYr3gKdtAvVbxReo08FP9f.webp"
                 }
             ],
-            "project_url": "https://hmps-two.vercel.app/",
+            "project_url": "https://informatika.uinbanten.ac.id/hmps/",
+            "certificate_url": null
+        },
+        {
+            "id": 3,
+            "title": "Desainer Layout Buletin (Online & Cetak)",
+            "description": "Mendesain layout buletin online dan cetak Lembaga Pers Mahasiswa (LPM) SiGMA",
+            "images": [
+                {
+                    "id": 13,
+                    "url": "/media/portfolios/QoCSqBpBif2XFhSdKoP9PwKs4efSUV8s55N4sam7.png"
+                },
+                {
+                    "id": 14,
+                    "url": "/media/portfolios/4YmcI8XeUajjVw8k8HD0mx9SyEMWqSuAKrb0IQtF.png"
+                },
+                {
+                    "id": 15,
+                    "url": "/media/portfolios/SJ8PItr09kCM3hMsplEuwmHIvtUAoWrJxilWYKv0.png"
+                },
+                {
+                    "id": 16,
+                    "url": "/media/portfolios/Rq2pRNDfqrfCb50uTjSxYs9Gc7pzOz9RAtalpliI.png"
+                },
+                {
+                    "id": 17,
+                    "url": "/media/portfolios/s0aMTVBv0cEAluMeCHUadPPF1olouB3yEpF1hTFK.png"
+                }
+            ],
+            "project_url": "https://lpmsigma.com/saat-jempol-mengalahkan-pikiran-potret-krisis-literasi-di-era-digital/",
             "certificate_url": null
         }
     ],
@@ -115,6 +166,14 @@
             "issuer": "Dicoding",
             "year": 2026,
             "image_url": "/media/certificates/xTmTwjFpaqJrMSBJpsi11qPFWpubpICFm6m9GIaj.png",
+            "credential_url": null
+        },
+        {
+            "id": 1,
+            "title": "Belajar Dasar Pemrograman Web",
+            "issuer": "Dicoding",
+            "year": 2026,
+            "image_url": "/media/certificates/4mWB2Yt8sOJOc5caGpLgwl90hhXEYDbWpYAxniWA.png",
             "credential_url": null
         },
         {
@@ -134,37 +193,67 @@
             "credential_url": null
         },
         {
-            "id": 1,
-            "title": "Belajar Dasar Pemrograman Web",
-            "issuer": "Dicoding",
+            "id": 6,
+            "title": "Cyber Security Dasar",
+            "issuer": "ID-Networks",
             "year": 2026,
-            "image_url": "/media/certificates/4mWB2Yt8sOJOc5caGpLgwl90hhXEYDbWpYAxniWA.png",
-            "credential_url": null
+            "image_url": "/media/certificates/uMYcYy6pjOhNhaItRgQr3QIwhBVlIsg774bXTpJy.png",
+            "credential_url": "https://learn.idn.id/sertifikat?q=IDN-1768619169-13888-66840"
+        },
+        {
+            "id": 5,
+            "title": "Pemrograman Dart Dasar",
+            "issuer": "ID-Networks",
+            "year": 2026,
+            "image_url": "/media/certificates/Uxo3TMcmE2jlf7fRTItGe94koHuJAdzPZLrhoyfV.png",
+            "credential_url": "https://learn.idn.id/sertifikat?q=IDN-1780590795-4210-66840"
         }
     ],
     "socialLinks": {
         "linkedin": "https://linkedin.com/in/mohammad-irham-fastabie-a35123321",
         "github": "https://github.com/irham1178",
-        "instagram": "https://instagram.com/magomed.irham",
         "whatsapp": "085213409242",
+        "instagram": "https://instagram.com/magomed.irham",
         "gmail": "irhamfastabi26@gmail.com"
     },
+    "socialOrder": ["linkedin", "github", "whatsapp", "instagram", "gmail"],
     "translations": {
+        "Creativity": "Creativity",
         "Membantu dosen dalam kegiatan perkuliahan serta membantu mahasiswa untuk aktif berdiskusi sehingga mereka lebih mudah memahami topik perkuliahan pada matakuliah Pemrograman Web.": "Assisted the lecturer during classes and encouraged active student discussions to help them better understand course topics in Web Programming.",
+        "HTML": "HTML",
         "Backend Pemula Javascript": "JavaScript Backend for Beginners",
         "Membuat Front-End Untuk Pemula": "Creating a Front-End for Beginners",
         "Sekretaris OSIS": "Student Council Secretary",
         "Belajar Dasar Pemrograman JavaScript": "Learn the Basics of JavaScript Programming",
+        "Teknologi": "Technologies",
+        "Pemrograman Dart Dasar": "Basic Dart Programming",
+        "Cyber Security Dasar": "Basic Cybersecurity",
+        "Indonesia (Native)": "Indonesian (Native)",
+        "Dart": "Dart",
+        "React": "React",
+        "Leadership": "Leadership",
+        "Bahasa Pemrograman": "Programming Languages",
+        "Bahasa": "Languages",
         "Website HMPS Informatika UIN Sultan Maulana Hasanuddin Banten": "Website of the Informatics Student Association (HMPS) of UIN Sultan Maulana Hasanuddin Banten",
+        "Softskill": "Soft Skills",
         "Admin Website": "Website Admin",
+        "Laravel": "Laravel",
+        "Mendesain layout buletin online dan cetak Lembaga Pers Mahasiswa (LPM) SiGMA": "Designing the layout of the online and print newsletters of the Student Press Institute (LPM) SiGMA",
         "Anggota Tim Pengembang Aplikasi": "Application Development Team Member",
+        "Inggris": "English",
         "Manajer Proyek (PM) dalam pembangunan website fakultas Sains dan Teknologi  UIN Sultan Maulana Hasanuddin Banten. Saat ini telah rampung 95% untuk Front-end websitenya": "Project Manager (PM) for the development of the website of the Faculty of Science and Technology at UIN Sultan Maulana Hasanuddin Banten. Currently, 95% of the website's front-end has been completed.",
         "Manajer Proyek (PM)": "Project Manager (PM)",
+        "PHP": "PHP",
+        "Desainer Layout Buletin (Online & Cetak)": "Newsletter Layout Designer (Online & Print)",
         "Belajar Dasar Pemrograman Web": "Learn the Basics of Web Programming",
+        "Critical Thinking": "Critical Thinking",
         "Asisten Dosen Praktikum": "Practicum Teaching Assistant",
+        "Arab": "Arabic",
         "Bertanggung jawab dalam administrasi organisasi. Menyelesaikan tanggung jawab keorganisasian tanpa satupun pelanggaran administrasi yang terjadi.": "Responsible for the administration of the organization. Fulfilling organizational responsibilities without any administrative violations occurring.",
+        "TypeScript": "TypeScript",
         "Mengelola, mengisi, dan menjaga website Lembaga Pers Mahasiswa (LPM) SiGMA, baik dari segi konten maupun keberlangsungan aktivitas pemberitaan.": "Managing, populating, and maintaining the Lembaga Pers Mahasiswa (LPM) SiGMA website, covering both content and ongoing journalism operations.",
         "Website Fakultas Saintek UIN Sultan Maulana Hasanuddin Banten": "Website of the Faculty of Science and Technology, UIN Sultan Maulana Hasanuddin Banten",
+        "Flutter": "Flutter",
         "Memimpin tim pengembang aplikasi website (Laravel + React) Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin yang beranggotakan 3 orang mahasiswa dan saling bekerjasama, serta berkolaborasi dengan pemangku jabatan fungsional fakultas.": "Led a 3-student web application development team (Laravel + React) for the Faculty of Science and Technology at UIN Sultan Maulana Hasanuddin, collaborating closely with faculty functional stakeholders.",
         "Berkontribusi pada pembangunan UI/UX dan Front-end website yang saat ini digunakan sebagai pusat informasi dan web profile organisasi.": "Contributed to the development of the UI/UX and Front-end of the website that is currently used as the organization's information center and web profile.",
         "Kolaborator dalam perancangan dan pembangunan website profil untuk Himpunan Mahasiswa Program Studi (HMPS) Informatika UIN Sultan Maulana Hasanuddin Banten.": "Collaborated on designing and building the profile website for the Informatics Student Association (HMPS) at UIN Sultan Maulana Hasanuddin Banten."

@@ -5,7 +5,7 @@ import {
     useEffect,
     useSyncExternalStore,
 } from 'react';
-import type { SocialLinksMap } from '@/lib/social';
+import { type SocialLinksMap, type SocialPlatform } from '@/lib/social';
 import staticData from './data.json';
 
 export type InertiaLinkProps = Omit<
@@ -127,14 +127,28 @@ export function usePage(): {
     url: string;
     props: {
         socialLinks: SocialLinksMap;
+        socialOrder: SocialPlatform[];
     };
 } {
     const url = useCurrentPath();
+    const fallbackOrder: SocialPlatform[] = [
+        'linkedin',
+        'github',
+        'instagram',
+        'whatsapp',
+        'gmail',
+    ];
+    const maybeOrder = (staticData as { socialOrder?: SocialPlatform[] })
+        .socialOrder;
 
     return {
         url,
         props: {
             socialLinks: staticData.socialLinks as SocialLinksMap,
+            socialOrder:
+                maybeOrder && maybeOrder.length > 0
+                    ? maybeOrder
+                    : fallbackOrder,
         },
     };
 }

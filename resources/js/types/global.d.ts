@@ -1,4 +1,4 @@
-import type { SocialLinksMap } from '@/lib/social';
+import type { SocialLinksMap, SocialPlatform } from '@/lib/social';
 import type { Auth } from '@/types/auth';
 
 declare module 'react' {
@@ -14,6 +14,7 @@ declare module '@inertiajs/core' {
             auth: Auth;
             sidebarOpen: boolean;
             socialLinks?: SocialLinksMap;
+            socialOrder?: SocialPlatform[];
             [key: string]: unknown;
         };
     }

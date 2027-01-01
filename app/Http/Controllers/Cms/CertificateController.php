@@ -8,7 +8,9 @@ use App\Http\Requests\Cms\UpdateCertificateRequest;
 use App\Models\Certificate;
 use App\Services\AutoTranslator;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
@@ -21,12 +23,15 @@ class CertificateController extends Controller
         $file = $request->file('image');
         $path = Storage::disk('public')->putFile('certificates', $file);
 
+        Certificate::query()->increment('sort_order');
+
         $certificate = Certificate::create([
             'title' => $validated['title'],
             'issuer' => $validated['issuer'],
             'year' => (int) $validated['year'],
             'image_path' => is_string($path) ? $path : '',
             'credential_url' => $this->nullableTrimmed($validated['credential_url'] ?? null),
+            'sort_order' => 1,
         ]);
 
         $translator->warmUp([$certificate->title]);
@@ -79,6 +84,30 @@ class CertificateController extends Controller
         Inertia::flash('toast', [
             'type' => 'success',
             'message' => 'Sertifikat berhasil dihapus.',
+        ]);
+
+        return to_route('dashboard');
+    }
+
+    public function reorder(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['required', 'integer', 'exists:certificates,id'],
+        ]);
+
+        /** @var list<int> $ids */
+        $ids = array_values(array_unique(array_map('intval', $validated['ids'])));
+
+        DB::transaction(function () use ($ids): void {
+            foreach ($ids as $index => $id) {
+                Certificate::query()->whereKey($id)->update(['sort_order' => $index + 1]);
+            }
+        });
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => 'Urutan sertifikat berhasil diperbarui.',
         ]);
 
         return to_route('dashboard');

@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import {
     Award,
+    ChevronDown,
     ChevronLeft,
     ChevronRight,
     ExternalLink,
@@ -27,23 +28,29 @@ type PortfolioPageProps = {
 const COPY = {
     id: {
         pageTitle: 'Portofolio & Sertifikat',
-        portfolioHeading: 'Portofolio Aplikasi',
+        portfolioHeading: 'Portofolio',
         certificateHeading: 'Sertifikat',
-        openApp: 'Buka Aplikasi',
+        openApp: 'Kunjungi',
         openCertificate: 'Sertifikat',
-        openCredential: 'Kredensial',
+        openCredential: 'Cek',
         emptyPortfolios: 'Belum ada proyek portofolio yang ditambahkan.',
         emptyCertificates: 'Belum ada sertifikat yang ditambahkan.',
+        descriptionToggle: 'Deskripsi',
+        showDescription: 'Tampilkan deskripsi',
+        hideDescription: 'Sembunyikan deskripsi',
     },
     en: {
         pageTitle: 'Portfolio & Certificates',
-        portfolioHeading: 'Application Portfolio',
+        portfolioHeading: 'Portfolio',
         certificateHeading: 'Certificates',
-        openApp: 'Open App',
+        openApp: 'Visit',
         openCertificate: 'Certificate',
-        openCredential: 'Credential',
+        openCredential: 'Check',
         emptyPortfolios: 'No portfolio projects added yet.',
         emptyCertificates: 'No certificates added yet.',
+        descriptionToggle: 'Description',
+        showDescription: 'Show description',
+        hideDescription: 'Hide description',
     },
 } as const;
 
@@ -53,15 +60,22 @@ function ProjectCard({
     description,
     openAppLabel,
     openCertificateLabel,
+    descriptionToggleLabel,
+    showDescriptionLabel,
+    hideDescriptionLabel,
 }: {
     item: PortfolioItem;
     title: string;
     description: string | null;
     openAppLabel: string;
     openCertificateLabel: string;
+    descriptionToggleLabel: string;
+    showDescriptionLabel: string;
+    hideDescriptionLabel: string;
 }) {
     const [activeIndex, setActiveIndex] = useState(0);
     const [paused, setPaused] = useState(false);
+    const [showDescription, setShowDescription] = useState(false);
     const hasSlider = item.images.length > 1;
 
     useEffect(() => {
@@ -151,12 +165,42 @@ function ProjectCard({
             </div>
 
             <div className="flex flex-1 flex-col justify-between gap-5 p-6">
-                <div className="space-y-2">
-                    <h3 className="text-xl leading-snug font-semibold tracking-[-0.015em] text-foreground">
-                        {title}
-                    </h3>
-                    {description && (
-                        <p className="text-[14.5px] leading-[1.7] text-muted-foreground">
+                <div className="space-y-2.5">
+                    <div className="flex items-start justify-between gap-3">
+                        <h3 className="text-xl leading-snug font-semibold tracking-[-0.015em] text-foreground">
+                            {title}
+                        </h3>
+                        {description && (
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setShowDescription((current) => !current)
+                                }
+                                aria-expanded={showDescription}
+                                aria-controls={`portfolio-desc-${item.id}`}
+                                aria-label={
+                                    showDescription
+                                        ? hideDescriptionLabel
+                                        : showDescriptionLabel
+                                }
+                                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-border bg-secondary/60 px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-brand-teal/60 hover:text-foreground"
+                            >
+                                <span>{descriptionToggleLabel}</span>
+                                <ChevronDown
+                                    className={cn(
+                                        'size-3.5 transition-transform duration-200',
+                                        showDescription &&
+                                            'rotate-180 text-brand-teal',
+                                    )}
+                                />
+                            </button>
+                        )}
+                    </div>
+                    {description && showDescription && (
+                        <p
+                            id={`portfolio-desc-${item.id}`}
+                            className="text-[14.5px] leading-[1.7] text-muted-foreground"
+                        >
                             {description}
                         </p>
                     )}
@@ -251,6 +295,9 @@ export default function Portfolio({
                                     }
                                     openAppLabel={t.openApp}
                                     openCertificateLabel={t.openCertificate}
+                                    descriptionToggleLabel={t.descriptionToggle}
+                                    showDescriptionLabel={t.showDescription}
+                                    hideDescriptionLabel={t.hideDescription}
                                 />
                             ))}
                         </div>

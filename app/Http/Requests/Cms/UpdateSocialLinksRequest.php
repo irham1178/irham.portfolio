@@ -23,6 +23,8 @@ class UpdateSocialLinksRequest extends FormRequest
             'instagram' => ['nullable', 'url:http,https', 'max:500'],
             'whatsapp' => ['nullable', 'string', 'max:50'],
             'gmail' => ['nullable', 'email:rfc', 'max:255'],
+            'order' => ['nullable', 'array'],
+            'order.*' => ['string', 'in:linkedin,github,instagram,whatsapp,gmail'],
         ];
     }
 }

@@ -1,14 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowUpRight, Menu, Moon, Sun } from 'lucide-react';
+import { ArrowUpRight, Moon, Sun } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import { MatrixTrailBackground } from '@/components/public/matrix-trail-background';
-import {
-    Sheet,
-    SheetContent,
-    SheetHeader,
-    SheetTitle,
-    SheetTrigger,
-} from '@/components/ui/sheet';
 import { useAppearance } from '@/hooks/use-appearance';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useLocale } from '@/hooks/use-locale';
@@ -118,12 +111,11 @@ function ThemeAndLocaleControls({
 }
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
-    const [mobileOpen, setMobileOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const [islandHovered, setIslandHovered] = useState(false);
     const { locale } = useLocale();
     const { isCurrentUrl } = useCurrentUrl();
-    const { socialLinks } = usePage().props;
+    const { socialLinks, socialOrder } = usePage().props;
 
     useEffect(() => {
         const handleScroll = () => {
@@ -154,26 +146,27 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
     const socialCards = buildSocialCards(
         socialLinks,
         locale === 'id' ? 'Diatur via CMS' : 'Managed via CMS',
+        socialOrder,
     );
 
     return (
         <div className="relative isolate flex min-h-screen flex-col bg-background text-foreground">
             <MatrixTrailBackground />
 
-            <header className="pointer-events-none fixed inset-x-0 top-4 z-40 hidden justify-center px-6 md:flex">
+            <header className="pointer-events-none fixed inset-x-0 top-3.5 z-40 flex justify-center px-3 sm:top-4 sm:px-6">
                 <div
                     onMouseEnter={() => setIslandHovered(true)}
                     onMouseLeave={() => setIslandHovered(false)}
                     className={cn(
-                        'pointer-events-auto flex items-center rounded-full border border-brand-teal/30 bg-brand-teal/14 backdrop-blur-xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                        'pointer-events-auto flex max-w-full items-center rounded-full border border-brand-teal/30 bg-brand-teal/14 backdrop-blur-xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
                         isCompact
-                            ? 'gap-3 px-3 py-1.5 shadow-[0_10px_30px_rgba(19,28,37,0.22)]'
-                            : 'gap-5 px-4 py-2 shadow-[0_6px_24px_rgba(19,28,37,0.12)]',
+                            ? 'gap-2 px-2.5 py-1.5 shadow-[0_10px_30px_rgba(19,28,37,0.22)] sm:gap-3 sm:px-3'
+                            : 'gap-2.5 px-3 py-1.5 shadow-[0_6px_24px_rgba(19,28,37,0.12)] sm:gap-5 sm:px-4 sm:py-2',
                     )}
                 >
                     <nav
                         aria-label="Navigasi utama"
-                        className="flex items-center gap-1"
+                        className="flex items-center gap-0.5 sm:gap-1"
                     >
                         {navItems.map((item) => {
                             const active = isCurrentUrl(item.href);
@@ -183,10 +176,10 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                                     key={item.label}
                                     href={item.href}
                                     className={cn(
-                                        'rounded-full text-[13.5px] tracking-[0.01em] whitespace-nowrap transition-all duration-300',
+                                        'rounded-full text-[12px] tracking-[0.01em] whitespace-nowrap transition-all duration-300 sm:text-[13.5px]',
                                         isCompact
-                                            ? 'px-3 py-1'
-                                            : 'px-3.5 py-1.5',
+                                            ? 'px-2.5 py-1 sm:px-3'
+                                            : 'px-2.5 py-1 sm:px-3.5 sm:py-1.5',
                                         active
                                             ? 'bg-brand-amber font-semibold text-[#131C25] shadow-xs'
                                             : 'font-medium text-foreground/85 hover:bg-background/60 hover:text-foreground',
@@ -207,57 +200,6 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                 </div>
             </header>
 
-            <div className="fixed top-4 left-4 z-40 md:hidden">
-                <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-                    <SheetTrigger asChild>
-                        <button
-                            type="button"
-                            aria-label={
-                                locale === 'id' ? 'Buka menu' : 'Open menu'
-                            }
-                            className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-brand-teal/35 bg-brand-teal/20 text-foreground shadow-sm backdrop-blur-md transition-all hover:bg-brand-teal/30"
-                        >
-                            <Menu className="size-5" />
-                        </button>
-                    </SheetTrigger>
-                    <SheetContent side="left" className="w-72 bg-background">
-                        <SheetHeader className="border-b border-border pb-4 text-left">
-                            <SheetTitle>
-                                <BrandWordmark />
-                            </SheetTitle>
-                        </SheetHeader>
-                        <nav
-                            aria-label="Navigasi mobile"
-                            className="flex flex-col gap-1.5 px-4 pt-3"
-                        >
-                            {navItems.map((item) => {
-                                const active = isCurrentUrl(item.href);
-
-                                return (
-                                    <Link
-                                        key={item.label}
-                                        href={item.href}
-                                        onClick={() => setMobileOpen(false)}
-                                        className={cn(
-                                            'rounded-full px-4 py-2.5 text-[15px] font-medium transition-colors',
-                                            active
-                                                ? 'bg-brand-amber font-semibold text-[#131C25]'
-                                                : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
-                                        )}
-                                    >
-                                        {item.label}
-                                    </Link>
-                                );
-                            })}
-                        </nav>
-                    </SheetContent>
-                </Sheet>
-            </div>
-
-            <div className="fixed right-4 bottom-4 z-40 rounded-full border border-brand-teal/30 bg-brand-teal/14 p-1.5 shadow-md backdrop-blur-xl md:hidden">
-                <ThemeAndLocaleControls />
-            </div>
-
             <main className="relative z-10 mx-auto w-full max-w-[1080px] flex-1 px-5 pt-20 pb-14 sm:px-6 md:pt-24 md:pb-16 lg:px-8">
                 {children}
             </main>
@@ -266,7 +208,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                 aria-labelledby="footer-profiles-heading"
                 className="relative z-10 border-t border-brand-amber bg-brand-amber/90 text-[#131C25] backdrop-blur-md dark:border-brand-amber/80 dark:bg-brand-amber/85 dark:text-[#131C25]"
             >
-                <div className="mx-auto max-w-[1080px] space-y-4 px-5 pt-5 pb-16 sm:px-6 md:py-6 lg:px-8">
+                <div className="mx-auto max-w-[1080px] space-y-4 px-5 py-6 sm:px-6 lg:px-8">
                     <div className="space-y-2.5">
                         <h2
                             id="footer-profiles-heading"
@@ -277,11 +219,11 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                                 : "Let's Collaborate"}
                         </h2>
 
-                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+                        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:grid sm:grid-cols-2 lg:grid-cols-5">
                             {socialCards.map((card) => {
                                 const Icon = card.icon;
                                 const cardClass = cn(
-                                    'group flex items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 shadow-xs transition-all',
+                                    'group flex size-11 items-center justify-center rounded-lg border shadow-xs transition-all sm:size-auto sm:justify-between sm:gap-3 sm:px-3.5 sm:py-2.5',
                                     SOCIAL_CARD_STYLES[card.platform],
                                     card.href
                                         ? 'hover:-translate-y-0.5 hover:shadow-md hover:brightness-110 focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:outline-none'
@@ -290,9 +232,9 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
 
                                 const content = (
                                     <>
-                                        <div className="flex min-w-0 items-center gap-2.5">
-                                            <Icon className="size-4 shrink-0 text-white" />
-                                            <div className="min-w-0">
+                                        <div className="flex min-w-0 items-center justify-center sm:justify-start sm:gap-2.5">
+                                            <Icon className="size-5 shrink-0 text-white sm:size-4" />
+                                            <div className="hidden min-w-0 sm:block">
                                                 <p className="text-[13.5px] leading-tight font-semibold tracking-[-0.01em] text-white">
                                                     {card.name}
                                                 </p>
@@ -302,7 +244,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                                             </div>
                                         </div>
                                         {card.href && (
-                                            <ArrowUpRight className="size-3.5 shrink-0 text-white/80 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
+                                            <ArrowUpRight className="hidden size-3.5 shrink-0 text-white/80 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white sm:block" />
                                         )}
                                     </>
                                 );
@@ -311,6 +253,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                                     return (
                                         <div
                                             key={card.platform}
+                                            title={card.name}
                                             className={cardClass}
                                         >
                                             {content}
@@ -322,6 +265,8 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                                     <a
                                         key={card.platform}
                                         href={card.href}
+                                        aria-label={card.name}
+                                        title={card.name}
                                         target={
                                             card.isExternal
                                                 ? '_blank'

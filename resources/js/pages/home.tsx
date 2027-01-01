@@ -1,15 +1,17 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { DraggableSkillPill } from '@/components/public/draggable-skill-pill';
 import { useAutoTranslate } from '@/hooks/use-auto-translate';
 import { useLocale } from '@/hooks/use-locale';
 import { formatExperiencePeriod } from '@/lib/experience';
 import { cn } from '@/lib/utils';
 import { portfolio } from '@/routes';
-import type { ExperienceItem } from '@/types/portfolio';
+import type { ExperienceItem, SkillGroupItem } from '@/types/portfolio';
 
 type HomeProps = {
     experiences?: ExperienceItem[];
+    skillGroups?: SkillGroupItem[];
     translations?: Record<string, string>;
 };
 
@@ -17,26 +19,9 @@ const COPY = {
     id: {
         pageTitle: 'Beranda',
         role: 'Fullstack Software Engineer',
-        bio: 'Mohammad Irham Fastabie, mahasiswa Informatika UIN Sultan Maulana Hasanuddin Banten. Memiliki ketertarikan pada bidang Software Development, baik itu berbasis website maupun mobile. Memiliki pengalaman langsung dalam membangun proyek aplikasi berbasis website bersama tim mahasiswa dan dosen.',
+        bio: 'Mahasiswa Informatika UIN Sultan Maulana Hasanuddin Banten. Memiliki ketertarikan pada bidang Software Development, baik itu berbasis website maupun mobile. Memiliki pengalaman langsung dalam membangun proyek aplikasi berbasis website bersama tim mahasiswa dan dosen.',
         skillsHeading: 'Keterampilan',
-        skillGroups: [
-            {
-                label: 'Teknologi',
-                items: ['Laravel', 'React', 'Flutter'],
-            },
-            {
-                label: 'Bahasa Pemrograman',
-                items: ['HTML', 'PHP', 'TypeScript', 'Dart'],
-            },
-            {
-                label: 'Softskill',
-                items: ['Critical Thinking', 'Leadership', 'Creativity'],
-            },
-            {
-                label: 'Bahasa',
-                items: ['Indonesia (Native)', 'Inggris', 'Arab'],
-            },
-        ],
+        emptySkills: 'Belum ada keterampilan yang ditambahkan.',
         experienceHeading: 'Pengalaman',
         emptyExperiences: 'Belum ada pengalaman yang ditambahkan.',
         directoryHeading: 'Direktori Portofolio & Sertifikat',
@@ -47,24 +32,7 @@ const COPY = {
         role: 'Fullstack Software Engineer',
         bio: 'Mohammad Irham Fastabie, an Informatics student at UIN Sultan Maulana Hasanuddin Banten. Passionate about Software Development across both web and mobile platforms, with hands-on experience building web-based application projects alongside teams of students and lecturers.',
         skillsHeading: 'Skills',
-        skillGroups: [
-            {
-                label: 'Technologies',
-                items: ['Laravel', 'React', 'Flutter'],
-            },
-            {
-                label: 'Programming Languages',
-                items: ['HTML', 'PHP', 'TypeScript', 'Dart'],
-            },
-            {
-                label: 'Soft Skills',
-                items: ['Critical Thinking', 'Leadership', 'Creativity'],
-            },
-            {
-                label: 'Languages',
-                items: ['Indonesian (Native)', 'English', 'Arabic'],
-            },
-        ],
+        emptySkills: 'No skill categories added yet.',
         experienceHeading: 'Experience',
         emptyExperiences: 'No experience entries added yet.',
         directoryHeading: 'Portfolio & Certificates Directory',
@@ -74,6 +42,7 @@ const COPY = {
 
 export default function Home({
     experiences = [],
+    skillGroups = [],
     translations = {},
 }: HomeProps) {
     const { locale } = useLocale();
@@ -82,8 +51,11 @@ export default function Home({
         Record<number, boolean>
     >({});
     const translatableTexts = useMemo(
-        () => experiences.flatMap((item) => [item.title, item.description]),
-        [experiences],
+        () => [
+            ...experiences.flatMap((item) => [item.title, item.description]),
+            ...skillGroups.flatMap((group) => [group.name, ...group.items]),
+        ],
+        [experiences, skillGroups],
     );
     const tr = useAutoTranslate(translatableTexts, translations);
 
@@ -286,28 +258,32 @@ export default function Home({
                             {t.skillsHeading}
                         </h2>
 
-                        <dl className="flex flex-1 flex-col justify-between divide-y divide-[#2C3E50]/80 overflow-hidden rounded-xl border border-[#2C3E50] bg-[#1B2733]/92 shadow-xs backdrop-blur-[2px]">
-                            {t.skillGroups.map((group) => (
-                                <div
-                                    key={group.label}
-                                    className="space-y-2.5 px-5 py-4.5 sm:px-6"
-                                >
-                                    <dt className="text-[12px] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
-                                        {group.label}
-                                    </dt>
-                                    <dd className="flex flex-wrap gap-2">
-                                        {group.items.map((skill) => (
-                                            <span
-                                                key={skill}
-                                                className="rounded-md border border-[#2C3E50]/90 bg-[#243342]/75 px-3 py-1 text-[13px] font-medium text-foreground"
-                                            >
-                                                {skill}
-                                            </span>
-                                        ))}
-                                    </dd>
-                                </div>
-                            ))}
-                        </dl>
+                        {skillGroups.length === 0 ? (
+                            <p className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-[#2C3E50] bg-[#1B2733]/92 px-6 py-10 text-center text-sm text-muted-foreground">
+                                {t.emptySkills}
+                            </p>
+                        ) : (
+                            <dl className="flex flex-1 flex-col justify-between divide-y divide-[#2C3E50]/80 overflow-visible rounded-xl border border-[#2C3E50] bg-[#1B2733]/92 shadow-xs backdrop-blur-[2px]">
+                                {skillGroups.map((group) => (
+                                    <div
+                                        key={group.id}
+                                        className="space-y-2.5 px-5 py-4.5 sm:px-6"
+                                    >
+                                        <dt className="text-[12px] font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+                                            {tr(group.name)}
+                                        </dt>
+                                        <dd className="flex flex-wrap gap-2">
+                                            {group.items.map((skill) => (
+                                                <DraggableSkillPill
+                                                    key={skill}
+                                                    label={tr(skill)}
+                                                />
+                                            ))}
+                                        </dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        )}
                     </div>
                 </section>
 

@@ -1,5 +1,6 @@
-import { Github, Instagram, Linkedin, Mail, MessageCircle } from 'lucide-react';
+import { Github, Instagram, Linkedin, Mail } from 'lucide-react';
 import type { ComponentType } from 'react';
+import { WhatsAppIcon } from '@/components/public/whatsapp-icon';
 
 export type SocialPlatform =
     | 'linkedin'
@@ -95,6 +96,7 @@ export function normalizeHttpUrl(raw: string): {
 export function buildSocialCards(
     socialLinks: SocialLinksMap | undefined,
     fallbackLabel: string,
+    socialOrder?: SocialPlatform[],
 ): ResolvedSocial[] {
     const definitions: Array<{
         platform: SocialPlatform;
@@ -104,11 +106,24 @@ export function buildSocialCards(
         { platform: 'linkedin', name: 'LinkedIn', icon: Linkedin },
         { platform: 'github', name: 'GitHub', icon: Github },
         { platform: 'instagram', name: 'Instagram', icon: Instagram },
-        { platform: 'whatsapp', name: 'WhatsApp', icon: MessageCircle },
+        { platform: 'whatsapp', name: 'WhatsApp', icon: WhatsAppIcon },
         { platform: 'gmail', name: 'Gmail', icon: Mail },
     ];
 
-    return definitions.map(({ platform, name, icon }) => {
+    const orderedDefinitions =
+        socialOrder && socialOrder.length > 0
+            ? [...definitions].sort((a, b) => {
+                  const indexA = socialOrder.indexOf(a.platform);
+                  const indexB = socialOrder.indexOf(b.platform);
+                  const rankA =
+                      indexA === -1 ? Number.MAX_SAFE_INTEGER : indexA;
+                  const rankB =
+                      indexB === -1 ? Number.MAX_SAFE_INTEGER : indexB;
+                  return rankA - rankB;
+              })
+            : definitions;
+
+    return orderedDefinitions.map(({ platform, name, icon }) => {
         const raw = socialLinks?.[platform]?.trim() ?? '';
 
         if (!raw) {

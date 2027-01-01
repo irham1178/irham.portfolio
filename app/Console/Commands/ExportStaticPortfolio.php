@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Certificate;
 use App\Models\Experience;
 use App\Models\Portfolio;
+use App\Models\SkillGroup;
 use App\Models\SocialLink;
 use App\Services\AutoTranslator;
 use Illuminate\Console\Command;
@@ -36,21 +37,29 @@ class ExportStaticPortfolio extends Command
             ->values()
             ->all();
 
+        $skillGroups = SkillGroup::query()
+            ->ordered()
+            ->get()
+            ->map(fn (SkillGroup $group): array => $group->toPayload())
+            ->values()
+            ->all();
+
         $portfolios = Portfolio::with('images')
-            ->latest('id')
+            ->ordered()
             ->get()
             ->map(fn (Portfolio $portfolio): array => $portfolio->toPayload())
             ->values()
             ->all();
 
         $certificates = Certificate::query()
-            ->latest('id')
+            ->ordered()
             ->get()
             ->map(fn (Certificate $certificate): array => $certificate->toPayload())
             ->values()
             ->all();
 
         $socialLinks = SocialLink::asMap();
+        $socialOrder = SocialLink::orderedPlatforms();
 
         $texts = [];
         foreach ($experiences as $item) {
@@ -64,6 +73,12 @@ class ExportStaticPortfolio extends Command
         foreach ($certificates as $cert) {
             $texts[] = $cert['title'];
         }
+        foreach ($skillGroups as $group) {
+            $texts[] = $group['name'];
+            foreach ($group['items'] as $skill) {
+                $texts[] = $skill;
+            }
+        }
 
         $translations = $translator->translateBatch($texts);
 
@@ -74,9 +89,11 @@ class ExportStaticPortfolio extends Command
 
         $payload = [
             'experiences' => $experiences,
+            'skillGroups' => $skillGroups,
             'portfolios' => $portfolios,
             'certificates' => $certificates,
             'socialLinks' => $socialLinks,
+            'socialOrder' => $socialOrder,
             'translations' => $translations,
         ];
 
@@ -87,8 +104,9 @@ class ExportStaticPortfolio extends Command
 
         $this->info("Exported static portfolio data to {$targetPath}");
         $this->line(sprintf(
-            'Experiences: %d | Portfolios: %d | Certificates: %d | Translations: %d | Media files synced: %d',
+            'Experiences: %d | Skills: %d | Portfolios: %d | Certificates: %d | Translations: %d | Media files synced: %d',
             count($experiences),
+            count($skillGroups),
             count($portfolios),
             count($certificates),
             count($translations),

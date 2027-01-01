@@ -1,5 +1,9 @@
 import { Head, router } from '@inertiajs/react';
 import {
+    ArrowDown,
+    ArrowLeft,
+    ArrowRight,
+    ArrowUp,
     Award,
     Briefcase,
     ExternalLink,
@@ -10,9 +14,15 @@ import {
     Plus,
     Trash2,
     Upload,
+    Wrench,
     X,
 } from 'lucide-react';
-import { type ChangeEvent, type FormEvent, useState } from 'react';
+import {
+    type ChangeEvent,
+    type FormEvent,
+    type KeyboardEvent,
+    useState,
+} from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -59,16 +69,44 @@ import type {
     ExperienceItem,
     PortfolioImageItem,
     PortfolioItem,
+    SkillGroupItem,
 } from '@/types/portfolio';
 
-type CmsTab = 'portfolios' | 'certificates' | 'experiences' | 'socials';
+type CmsTab =
+    | 'portfolios'
+    | 'certificates'
+    | 'experiences'
+    | 'skills'
+    | 'socials';
 
 type DashboardProps = {
     portfolios: PortfolioItem[];
     certificates: CertificateItem[];
     experiences: ExperienceItem[];
+    skillGroups: SkillGroupItem[];
     socialLinks: SocialLinksMap;
+    socialOrder?: SocialPlatform[];
 };
+
+const DEFAULT_SOCIAL_ORDER: SocialPlatform[] = [
+    'linkedin',
+    'github',
+    'instagram',
+    'whatsapp',
+    'gmail',
+];
+
+function moveListItem<T>(list: T[], index: number, delta: -1 | 1): T[] {
+    const targetIndex = index + delta;
+    if (targetIndex < 0 || targetIndex >= list.length) {
+        return list;
+    }
+
+    const next = [...list];
+    const [moved] = next.splice(index, 1);
+    next.splice(targetIndex, 0, moved);
+    return next;
+}
 
 type NewFilePreview = {
     file: File;
@@ -101,6 +139,18 @@ type ExperienceFormState = {
     is_current: boolean;
     title: string;
     description: string;
+};
+
+type SkillGroupFormState = {
+    name: string;
+    items: string[];
+    draftItem: string;
+};
+
+const EMPTY_SKILL_GROUP_FORM: SkillGroupFormState = {
+    name: '',
+    items: [],
+    draftItem: '',
 };
 
 const CURRENT_YEAR_STRING = String(new Date().getFullYear());
@@ -170,7 +220,9 @@ export default function Dashboard({
     portfolios,
     certificates,
     experiences,
+    skillGroups,
     socialLinks,
+    socialOrder,
 }: DashboardProps) {
     const [activeTab, setActiveTab] = useState<CmsTab>('portfolios');
     const [submitting, setSubmitting] = useState(false);
@@ -196,6 +248,19 @@ export default function Dashboard({
     >(null);
     const [experienceForm, setExperienceForm] = useState<ExperienceFormState>(
         EMPTY_EXPERIENCE_FORM,
+    );
+
+    const [skillDialogOpen, setSkillDialogOpen] = useState(false);
+    const [editingSkillId, setEditingSkillId] = useState<number | null>(null);
+    const [skillForm, setSkillForm] = useState<SkillGroupFormState>(
+        EMPTY_SKILL_GROUP_FORM,
+    );
+
+    const [socialOrderState, setSocialOrderState] = useState<SocialPlatform[]>(
+        () =>
+            socialOrder && socialOrder.length > 0
+                ? socialOrder
+                : DEFAULT_SOCIAL_ORDER,
     );
 
     const [socialForm, setSocialForm] = useState<
@@ -525,16 +590,213 @@ export default function Dashboard({
         });
     };
 
-    const handleSaveSocials = (event: FormEvent) => {
+    const handleMovePortfolio = (index: number, delta: -1 | 1) => {
+        const reordered = moveListItem(portfolios, index, delta);
+        if (reordered === portfolios) {
+            return;
+        }
+
+        router.put(
+            '/cms/portfolios/reorder',
+            { ids: reordered.map((item) => item.id) },
+            {
+                preserveScroll: true,
+                onStart: () => setSubmitting(true),
+                onFinish: () => setSubmitting(false),
+            },
+        );
+    };
+
+    const handleMoveCertificate = (index: number, delta: -1 | 1) => {
+        const reordered = moveListItem(certificates, index, delta);
+        if (reordered === certificates) {
+            return;
+        }
+
+        router.put(
+            '/cms/certificates/reorder',
+            { ids: reordered.map((item) => item.id) },
+            {
+                preserveScroll: true,
+                onStart: () => setSubmitting(true),
+                onFinish: () => setSubmitting(false),
+            },
+        );
+    };
+
+    const handleMoveSocial = (index: number, delta: -1 | 1) => {
+        setSocialOrderState((current) => moveListItem(current, index, delta));
+    };
+
+    const openCreateSkillGroup = () => {
+        setErrors({});
+        setEditingSkillId(null);
+        setSkillForm(EMPTY_SKILL_GROUP_FORM);
+        setSkillDialogOpen(true);
+    };
+
+    const openEditSkillGroup = (group: SkillGroupItem) => {
+        setErrors({});
+        setEditingSkillId(group.id);
+        setSkillForm({
+            name: group.name,
+            items: [...group.items],
+            draftItem: '',
+        });
+        setSkillDialogOpen(true);
+    };
+
+    const closeSkillDialog = (open: boolean) => {
+        if (!open) {
+            setErrors({});
+        }
+        setSkillDialogOpen(open);
+    };
+
+    const commitDraftSkillItems = () => {
+        const raw = skillForm.draftItem.trim();
+        if (!raw) {
+            return;
+        }
+
+        const parts = raw
+            .split(',')
+            .map((part) => part.trim())
+            .filter((part) => part !== '');
+
+        if (parts.length === 0) {
+            return;
+        }
+
+        setErrors((current) => {
+            const next = { ...current };
+            delete next.items;
+            return next;
+        });
+
+        setSkillForm((current) => {
+            const merged = [...current.items];
+            for (const part of parts) {
+                if (!merged.includes(part)) {
+                    merged.push(part);
+                }
+            }
+            return {
+                ...current,
+                items: merged,
+                draftItem: '',
+            };
+        });
+    };
+
+    const handleSkillDraftKeyDown = (
+        event: KeyboardEvent<HTMLInputElement>,
+    ) => {
+        if (event.key === 'Enter' || event.key === ',') {
+            event.preventDefault();
+            commitDraftSkillItems();
+        }
+    };
+
+    const handleRemoveSkillItem = (index: number) => {
+        setSkillForm((current) => ({
+            ...current,
+            items: current.items.filter((_, idx) => idx !== index),
+        }));
+    };
+
+    const handleMoveSkillItem = (index: number, delta: -1 | 1) => {
+        setSkillForm((current) => ({
+            ...current,
+            items: moveListItem(current.items, index, delta),
+        }));
+    };
+
+    const handleSaveSkillGroup = (event: FormEvent) => {
         event.preventDefault();
         setErrors({});
 
-        router.put(updateSocialLinks.url(), socialForm, {
+        const draftParts = skillForm.draftItem
+            .split(',')
+            .map((part) => part.trim())
+            .filter((part) => part !== '');
+        const finalItems = [...skillForm.items];
+        for (const part of draftParts) {
+            if (!finalItems.includes(part)) {
+                finalItems.push(part);
+            }
+        }
+
+        if (finalItems.length === 0) {
+            setErrors({ items: 'Tambahkan minimal 1 item keterampilan.' });
+            return;
+        }
+
+        const payload = {
+            name: skillForm.name,
+            items: finalItems,
+        };
+
+        if (editingSkillId === null) {
+            router.post('/cms/skills', payload, {
+                preserveScroll: true,
+                onStart: () => setSubmitting(true),
+                onFinish: () => setSubmitting(false),
+                onError: (serverErrors) => setErrors(serverErrors),
+                onSuccess: () => closeSkillDialog(false),
+            });
+            return;
+        }
+
+        router.put(`/cms/skills/${editingSkillId}`, payload, {
             preserveScroll: true,
             onStart: () => setSubmitting(true),
             onFinish: () => setSubmitting(false),
             onError: (serverErrors) => setErrors(serverErrors),
+            onSuccess: () => closeSkillDialog(false),
         });
+    };
+
+    const handleDeleteSkillGroup = (id: number) => {
+        router.delete(`/cms/skills/${id}`, {
+            preserveScroll: true,
+        });
+    };
+
+    const handleMoveSkillGroup = (index: number, delta: -1 | 1) => {
+        const reordered = moveListItem(skillGroups, index, delta);
+        if (reordered === skillGroups) {
+            return;
+        }
+
+        router.put(
+            '/cms/skills/reorder',
+            { ids: reordered.map((group) => group.id) },
+            {
+                preserveScroll: true,
+                onStart: () => setSubmitting(true),
+                onFinish: () => setSubmitting(false),
+            },
+        );
+    };
+
+    const handleSaveSocials = (event: FormEvent) => {
+        event.preventDefault();
+        setErrors({});
+
+        router.put(
+            updateSocialLinks.url(),
+            {
+                ...socialForm,
+                order: socialOrderState,
+            },
+            {
+                preserveScroll: true,
+                onStart: () => setSubmitting(true),
+                onFinish: () => setSubmitting(false),
+                onError: (serverErrors) => setErrors(serverErrors),
+            },
+        );
     };
 
     const waPreview = normalizeWhatsApp(socialForm.whatsapp);
@@ -563,6 +825,12 @@ export default function Dashboard({
             label: 'Pengalaman',
             count: experiences.length,
             icon: Briefcase,
+        },
+        {
+            key: 'skills',
+            label: 'Keterampilan',
+            count: skillGroups.length,
+            icon: Wrench,
         },
         {
             key: 'socials',
@@ -648,7 +916,7 @@ export default function Dashboard({
                             </div>
                         ) : (
                             <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-                                {portfolios.map((item) => (
+                                {portfolios.map((item, index) => (
                                     <div
                                         key={item.id}
                                         className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between"
@@ -716,6 +984,44 @@ export default function Dashboard({
                                             <Button
                                                 type="button"
                                                 variant="outline"
+                                                size="icon"
+                                                className="size-8"
+                                                disabled={
+                                                    submitting || index === 0
+                                                }
+                                                onClick={() =>
+                                                    handleMovePortfolio(
+                                                        index,
+                                                        -1,
+                                                    )
+                                                }
+                                                aria-label="Geser portofolio ke atas"
+                                            >
+                                                <ArrowUp className="size-3.5" />
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="icon"
+                                                className="size-8"
+                                                disabled={
+                                                    submitting ||
+                                                    index ===
+                                                        portfolios.length - 1
+                                                }
+                                                onClick={() =>
+                                                    handleMovePortfolio(
+                                                        index,
+                                                        1,
+                                                    )
+                                                }
+                                                aria-label="Geser portofolio ke bawah"
+                                            >
+                                                <ArrowDown className="size-3.5" />
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
                                                 size="sm"
                                                 onClick={() =>
                                                     openEditPortfolio(item)
@@ -765,7 +1071,7 @@ export default function Dashboard({
                             </div>
                         ) : (
                             <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-                                {certificates.map((cert) => (
+                                {certificates.map((cert, index) => (
                                     <div
                                         key={cert.id}
                                         className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between"
@@ -805,6 +1111,44 @@ export default function Dashboard({
                                         </div>
 
                                         <div className="flex shrink-0 items-center gap-2 self-end sm:self-center">
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="icon"
+                                                className="size-8"
+                                                disabled={
+                                                    submitting || index === 0
+                                                }
+                                                onClick={() =>
+                                                    handleMoveCertificate(
+                                                        index,
+                                                        -1,
+                                                    )
+                                                }
+                                                aria-label="Geser sertifikat ke atas"
+                                            >
+                                                <ArrowUp className="size-3.5" />
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="icon"
+                                                className="size-8"
+                                                disabled={
+                                                    submitting ||
+                                                    index ===
+                                                        certificates.length - 1
+                                                }
+                                                onClick={() =>
+                                                    handleMoveCertificate(
+                                                        index,
+                                                        1,
+                                                    )
+                                                }
+                                                aria-label="Geser sertifikat ke bawah"
+                                            >
+                                                <ArrowDown className="size-3.5" />
+                                            </Button>
                                             <Button
                                                 type="button"
                                                 variant="outline"
@@ -920,50 +1264,229 @@ export default function Dashboard({
                     </section>
                 )}
 
+                {activeTab === 'skills' && (
+                    <section className="space-y-4">
+                        <div className="flex items-center justify-between gap-4">
+                            <p className="text-sm text-muted-foreground">
+                                Kelola kategori dan daftar keterampilan yang
+                                tampil di halaman utama beserta urutannya.
+                            </p>
+                            <Button
+                                type="button"
+                                onClick={openCreateSkillGroup}
+                                className="bg-brand-primary text-[#F7F9F9] hover:bg-brand-secondary dark:bg-brand-teal dark:text-[#131C25] dark:hover:bg-[#16A085]"
+                            >
+                                <Plus className="size-4" />
+                                <span>Tambah Kategori</span>
+                            </Button>
+                        </div>
+
+                        {skillGroups.length === 0 ? (
+                            <div className="rounded-lg border border-dashed border-border bg-card px-6 py-10 text-center text-sm text-muted-foreground">
+                                Belum ada kategori keterampilan.
+                            </div>
+                        ) : (
+                            <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+                                {skillGroups.map((group, index) => (
+                                    <div
+                                        key={group.id}
+                                        className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:justify-between"
+                                    >
+                                        <div className="min-w-0 space-y-2">
+                                            <h2 className="text-sm font-semibold text-foreground">
+                                                {group.name}
+                                            </h2>
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {group.items.map((skill) => (
+                                                    <span
+                                                        key={skill}
+                                                        className="rounded-md border border-border bg-secondary/70 px-2.5 py-0.5 text-xs font-medium text-foreground"
+                                                    >
+                                                        {skill}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        <div className="flex shrink-0 items-center gap-2 self-end sm:self-center">
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="icon"
+                                                className="size-8"
+                                                disabled={
+                                                    submitting || index === 0
+                                                }
+                                                onClick={() =>
+                                                    handleMoveSkillGroup(
+                                                        index,
+                                                        -1,
+                                                    )
+                                                }
+                                                aria-label="Geser kategori ke atas"
+                                            >
+                                                <ArrowUp className="size-3.5" />
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="icon"
+                                                className="size-8"
+                                                disabled={
+                                                    submitting ||
+                                                    index ===
+                                                        skillGroups.length - 1
+                                                }
+                                                onClick={() =>
+                                                    handleMoveSkillGroup(
+                                                        index,
+                                                        1,
+                                                    )
+                                                }
+                                                aria-label="Geser kategori ke bawah"
+                                            >
+                                                <ArrowDown className="size-3.5" />
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() =>
+                                                    openEditSkillGroup(group)
+                                                }
+                                            >
+                                                <Pencil className="size-3.5" />
+                                                <span>Ubah</span>
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() =>
+                                                    handleDeleteSkillGroup(
+                                                        group.id,
+                                                    )
+                                                }
+                                                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                            >
+                                                <Trash2 className="size-3.5" />
+                                                <span>Hapus</span>
+                                            </Button>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </section>
+                )}
+
                 {activeTab === 'socials' && (
                     <section>
                         <form
                             onSubmit={handleSaveSocials}
                             className="max-w-2xl space-y-5 rounded-xl border border-border bg-card p-6"
                         >
-                            {SOCIAL_FIELDS.map((field) => (
-                                <div key={field.platform} className="space-y-2">
-                                    <Label htmlFor={`social-${field.platform}`}>
-                                        {field.label}
-                                    </Label>
-                                    <Input
-                                        id={`social-${field.platform}`}
-                                        value={socialForm[field.platform]}
-                                        onChange={(event) =>
-                                            setSocialForm((current) => ({
-                                                ...current,
-                                                [field.platform]:
-                                                    event.target.value,
-                                            }))
-                                        }
-                                        placeholder={field.placeholder}
-                                    />
-                                    <InputError
-                                        message={errors[field.platform]}
-                                    />
-                                    {field.platform === 'whatsapp' &&
-                                        socialForm.whatsapp.trim() !== '' && (
-                                            <p className="text-xs text-muted-foreground">
-                                                {waPreview.href
-                                                    ? `Tautan otomatis: ${waPreview.href}`
-                                                    : `Ditampilkan sebagai teks: ${waPreview.display}`}
-                                            </p>
-                                        )}
-                                    {field.platform === 'gmail' &&
-                                        socialForm.gmail.trim() !== '' && (
-                                            <p className="text-xs text-muted-foreground">
-                                                {gmailPreview.href
-                                                    ? `Tautan otomatis: ${gmailPreview.href}`
-                                                    : 'Masukkan alamat email yang valid.'}
-                                            </p>
-                                        )}
-                                </div>
-                            ))}
+                            <p className="text-xs text-muted-foreground">
+                                Atur urutan tampil kartu link profil di footer
+                                dengan tombol panah, lalu klik Simpan Perubahan.
+                            </p>
+                            {socialOrderState.map((platform, index) => {
+                                const field = SOCIAL_FIELDS.find(
+                                    (item) => item.platform === platform,
+                                );
+                                if (!field) {
+                                    return null;
+                                }
+
+                                return (
+                                    <div
+                                        key={field.platform}
+                                        className="space-y-2 rounded-lg border border-border/70 bg-secondary/20 p-3.5"
+                                    >
+                                        <div className="flex items-center justify-between gap-2">
+                                            <Label
+                                                htmlFor={`social-${field.platform}`}
+                                            >
+                                                {index + 1}. {field.label}
+                                            </Label>
+                                            <div className="flex items-center gap-1.5">
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="icon"
+                                                    className="size-8"
+                                                    disabled={
+                                                        submitting ||
+                                                        index === 0
+                                                    }
+                                                    onClick={() =>
+                                                        handleMoveSocial(
+                                                            index,
+                                                            -1,
+                                                        )
+                                                    }
+                                                    aria-label={`Geser ${field.label} ke atas`}
+                                                >
+                                                    <ArrowUp className="size-3.5" />
+                                                </Button>
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="icon"
+                                                    className="size-8"
+                                                    disabled={
+                                                        submitting ||
+                                                        index ===
+                                                            socialOrderState.length -
+                                                                1
+                                                    }
+                                                    onClick={() =>
+                                                        handleMoveSocial(
+                                                            index,
+                                                            1,
+                                                        )
+                                                    }
+                                                    aria-label={`Geser ${field.label} ke bawah`}
+                                                >
+                                                    <ArrowDown className="size-3.5" />
+                                                </Button>
+                                            </div>
+                                        </div>
+                                        <Input
+                                            id={`social-${field.platform}`}
+                                            value={socialForm[field.platform]}
+                                            onChange={(event) =>
+                                                setSocialForm((current) => ({
+                                                    ...current,
+                                                    [field.platform]:
+                                                        event.target.value,
+                                                }))
+                                            }
+                                            placeholder={field.placeholder}
+                                        />
+                                        <InputError
+                                            message={errors[field.platform]}
+                                        />
+                                        {field.platform === 'whatsapp' &&
+                                            socialForm.whatsapp.trim() !==
+                                                '' && (
+                                                <p className="text-xs text-muted-foreground">
+                                                    {waPreview.href
+                                                        ? `Tautan otomatis: ${waPreview.href}`
+                                                        : `Ditampilkan sebagai teks: ${waPreview.display}`}
+                                                </p>
+                                            )}
+                                        {field.platform === 'gmail' &&
+                                            socialForm.gmail.trim() !== '' && (
+                                                <p className="text-xs text-muted-foreground">
+                                                    {gmailPreview.href
+                                                        ? `Tautan otomatis: ${gmailPreview.href}`
+                                                        : 'Masukkan alamat email yang valid.'}
+                                                </p>
+                                            )}
+                                    </div>
+                                );
+                            })}
 
                             <div className="pt-2">
                                 <Button
@@ -1585,6 +2108,138 @@ export default function Dashboard({
                                 type="button"
                                 variant="outline"
                                 onClick={() => closeExperienceDialog(false)}
+                            >
+                                Batal
+                            </Button>
+                            <Button
+                                type="submit"
+                                disabled={submitting}
+                                className="bg-brand-primary text-[#F7F9F9] hover:bg-brand-secondary dark:bg-brand-teal dark:text-[#131C25]"
+                            >
+                                Simpan
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+
+            <Dialog open={skillDialogOpen} onOpenChange={closeSkillDialog}>
+                <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
+                    <DialogHeader>
+                        <DialogTitle>
+                            {editingSkillId === null
+                                ? 'Tambah Kategori Keterampilan'
+                                : 'Ubah Kategori Keterampilan'}
+                        </DialogTitle>
+                    </DialogHeader>
+
+                    <form onSubmit={handleSaveSkillGroup} className="space-y-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="skill-group-name">
+                                Nama Kategori
+                            </Label>
+                            <Input
+                                id="skill-group-name"
+                                required
+                                value={skillForm.name}
+                                onChange={(event) =>
+                                    setSkillForm((current) => ({
+                                        ...current,
+                                        name: event.target.value,
+                                    }))
+                                }
+                                placeholder="Contoh: Teknologi, Bahasa Pemrograman, Softskill"
+                            />
+                            <InputError message={errors.name} />
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="skill-item-draft">
+                                Daftar Keterampilan
+                            </Label>
+                            <div className="flex gap-2">
+                                <Input
+                                    id="skill-item-draft"
+                                    value={skillForm.draftItem}
+                                    onChange={(event) =>
+                                        setSkillForm((current) => ({
+                                            ...current,
+                                            draftItem: event.target.value,
+                                        }))
+                                    }
+                                    onKeyDown={handleSkillDraftKeyDown}
+                                    placeholder="Ketik lalu tekan Enter atau pisahkan dengan koma..."
+                                />
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={commitDraftSkillItems}
+                                >
+                                    Tambah
+                                </Button>
+                            </div>
+                            <InputError message={errors.items} />
+
+                            {skillForm.items.length > 0 && (
+                                <div className="flex flex-wrap gap-2 pt-2">
+                                    {skillForm.items.map((item, index) => (
+                                        <span
+                                            key={item}
+                                            className="inline-flex items-center gap-1 rounded-md border border-border bg-secondary/70 py-1 pr-1.5 pl-2.5 text-xs font-medium text-foreground"
+                                        >
+                                            <span>{item}</span>
+                                            <button
+                                                type="button"
+                                                disabled={index === 0}
+                                                onClick={() =>
+                                                    handleMoveSkillItem(
+                                                        index,
+                                                        -1,
+                                                    )
+                                                }
+                                                aria-label={`Geser ${item} ke kiri`}
+                                                className="inline-flex size-4 cursor-pointer items-center justify-center rounded text-muted-foreground hover:text-foreground disabled:opacity-30"
+                                            >
+                                                <ArrowLeft className="size-3" />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                disabled={
+                                                    index ===
+                                                    skillForm.items.length - 1
+                                                }
+                                                onClick={() =>
+                                                    handleMoveSkillItem(
+                                                        index,
+                                                        1,
+                                                    )
+                                                }
+                                                aria-label={`Geser ${item} ke kanan`}
+                                                className="inline-flex size-4 cursor-pointer items-center justify-center rounded text-muted-foreground hover:text-foreground disabled:opacity-30"
+                                            >
+                                                <ArrowRight className="size-3" />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    handleRemoveSkillItem(index)
+                                                }
+                                                aria-label={`Hapus ${item}`}
+                                                className="inline-flex size-4 cursor-pointer items-center justify-center rounded text-muted-foreground hover:text-destructive"
+                                            >
+                                                <X className="size-3" />
+                                            </button>
+                                        </span>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        <DialogFooter>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => closeSkillDialog(false)}
                             >
                                 Batal
                             </Button>

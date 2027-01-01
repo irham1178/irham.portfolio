@@ -9,6 +9,7 @@ use App\Models\Portfolio;
 use App\Models\PortfolioImage;
 use App\Services\AutoTranslator;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -26,11 +27,14 @@ class PortfolioController extends Controller
         $description = $this->nullableTrimmed($validated['description'] ?? null);
 
         DB::transaction(function () use ($validated, $files, $description): void {
+            Portfolio::query()->increment('sort_order');
+
             $portfolio = Portfolio::create([
                 'title' => $validated['title'],
                 'description' => $description,
                 'project_url' => $this->nullableTrimmed($validated['project_url'] ?? null),
                 'certificate_url' => $this->nullableTrimmed($validated['certificate_url'] ?? null),
+                'sort_order' => 1,
             ]);
 
             foreach ($files as $index => $file) {
@@ -123,6 +127,30 @@ class PortfolioController extends Controller
         Inertia::flash('toast', [
             'type' => 'success',
             'message' => 'Portofolio berhasil dihapus.',
+        ]);
+
+        return to_route('dashboard');
+    }
+
+    public function reorder(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['required', 'integer', 'exists:portfolios,id'],
+        ]);
+
+        /** @var list<int> $ids */
+        $ids = array_values(array_unique(array_map('intval', $validated['ids'])));
+
+        DB::transaction(function () use ($ids): void {
+            foreach ($ids as $index => $id) {
+                Portfolio::query()->whereKey($id)->update(['sort_order' => $index + 1]);
+            }
+        });
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => 'Urutan portofolio berhasil diperbarui.',
         ]);
 
         return to_route('dashboard');

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Experience;
+use App\Models\SkillGroup;
 use App\Models\SocialLink;
 use App\Models\TranslationEntry;
 use App\Models\User;
@@ -85,6 +86,35 @@ class DatabaseSeeder extends Seeder
 
             foreach ($initialExperiences as $item) {
                 Experience::create($item);
+            }
+        }
+
+        if (SkillGroup::query()->count() === 0) {
+            $initialSkillGroups = [
+                [
+                    'name' => 'Teknologi',
+                    'items' => ['Laravel', 'React', 'Flutter'],
+                    'sort_order' => 1,
+                ],
+                [
+                    'name' => 'Bahasa Pemrograman',
+                    'items' => ['HTML', 'PHP', 'TypeScript', 'Dart'],
+                    'sort_order' => 2,
+                ],
+                [
+                    'name' => 'Softskill',
+                    'items' => ['Critical Thinking', 'Leadership', 'Creativity'],
+                    'sort_order' => 3,
+                ],
+                [
+                    'name' => 'Bahasa',
+                    'items' => ['Indonesia (Native)', 'Inggris', 'Arab'],
+                    'sort_order' => 4,
+                ],
+            ];
+
+            foreach ($initialSkillGroups as $group) {
+                SkillGroup::create($group);
             }
         }
 
