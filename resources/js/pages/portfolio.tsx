@@ -104,9 +104,9 @@ function ProjectCard({
         <article
             onMouseEnter={() => hasSlider && setPaused(true)}
             onMouseLeave={() => hasSlider && setPaused(false)}
-            className="group/card flex flex-col overflow-hidden rounded-xl border border-border bg-card/95 shadow-xs backdrop-blur-[2px] transition-all hover:border-brand-teal/75 hover:shadow-sm"
+            className="group/card flex flex-col overflow-hidden rounded-xl border border-[#2C3E50] bg-[#1B2733]/95 shadow-xs backdrop-blur-[2px] transition-all hover:border-brand-teal/75 hover:shadow-sm"
         >
-            <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-border/70 bg-brand-surface">
+            <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#2C3E50]/70 bg-[#223140]">
                 {item.images.map((image, index) => (
                     <img
                         key={image.id}
@@ -165,8 +165,8 @@ function ProjectCard({
             </div>
 
             <div className="flex flex-1 flex-col justify-between gap-5 p-6">
-                <div className="space-y-2.5">
-                    <div className="flex items-start justify-between gap-3">
+                <div className="space-y-3">
+                    <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
                         <h3 className="text-xl leading-snug font-semibold tracking-[-0.015em] text-foreground">
                             {title}
                         </h3>
@@ -183,7 +183,7 @@ function ProjectCard({
                                         ? hideDescriptionLabel
                                         : showDescriptionLabel
                                 }
-                                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-border bg-secondary/60 px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-brand-teal/60 hover:text-foreground"
+                                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-[#2C3E50] bg-[#243342]/75 px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-brand-teal/60 hover:text-foreground"
                             >
                                 <span>{descriptionToggleLabel}</span>
                                 <ChevronDown
@@ -207,13 +207,13 @@ function ProjectCard({
                 </div>
 
                 {hasActions && (
-                    <div className="flex flex-wrap items-center gap-2.5 border-t border-border/70 pt-4">
+                    <div className="flex flex-wrap items-center gap-2.5 border-t border-[#2C3E50]/70 pt-4">
                         {item.project_url && (
                             <a
                                 href={item.project_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 rounded-md bg-brand-primary px-4 py-2 text-xs font-semibold text-[#F7F9F9] transition-colors hover:bg-brand-secondary dark:bg-brand-teal dark:text-[#131C25] dark:hover:bg-[#16A085]"
+                                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-brand-teal px-4 py-2.5 text-xs font-semibold text-[#131C25] transition-colors hover:bg-[#16A085]"
                             >
                                 <span>{openAppLabel}</span>
                                 <ExternalLink className="size-3.5" />
@@ -224,7 +224,7 @@ function ProjectCard({
                                 href={item.certificate_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:border-brand-amber hover:text-brand-amber"
+                                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border border-[#2C3E50] bg-[#243342]/75 px-4 py-2.5 text-xs font-semibold text-foreground transition-colors hover:border-brand-amber hover:text-brand-amber"
                             >
                                 <Award className="size-3.5" />
                                 <span>{openCertificateLabel}</span>
@@ -278,7 +278,7 @@ export default function Portfolio({
                     </div>
 
                     {portfolios.length === 0 ? (
-                        <p className="rounded-xl border border-dashed border-border bg-card/90 px-6 py-10 text-center text-sm text-muted-foreground">
+                        <p className="rounded-xl border border-dashed border-[#2C3E50] bg-[#1B2733]/92 px-6 py-10 text-center text-sm text-muted-foreground">
                             {t.emptyPortfolios}
                         </p>
                     ) : (
@@ -322,7 +322,7 @@ export default function Portfolio({
                     </div>
 
                     {certificates.length === 0 ? (
-                        <p className="rounded-xl border border-dashed border-border bg-card/90 px-6 py-10 text-center text-sm text-muted-foreground">
+                        <p className="rounded-xl border border-dashed border-[#2C3E50] bg-[#1B2733]/92 px-6 py-10 text-center text-sm text-muted-foreground">
                             {t.emptyCertificates}
                         </p>
                     ) : (
@@ -330,14 +330,14 @@ export default function Portfolio({
                             {certificates.map((cert) => (
                                 <article
                                     key={cert.id}
-                                    className="flex flex-col overflow-hidden rounded-xl border border-border bg-card/95 shadow-xs backdrop-blur-[2px] transition-all hover:-translate-y-0.5 hover:border-brand-teal/75 hover:shadow-sm"
+                                    className="flex flex-col overflow-hidden rounded-xl border border-[#2C3E50] bg-[#1B2733]/95 shadow-xs backdrop-blur-[2px] transition-all hover:-translate-y-0.5 hover:border-brand-teal/75 hover:shadow-sm"
                                 >
                                     <button
                                         type="button"
                                         onClick={() =>
                                             setSelectedCertificate(cert)
                                         }
-                                        className="group relative aspect-[1.414/1] w-full cursor-pointer overflow-hidden border-b border-border/70 bg-brand-surface/80 p-2 text-left focus-visible:ring-2 focus-visible:ring-brand-teal focus-visible:outline-none sm:p-2.5"
+                                        className="group relative aspect-[1.414/1] w-full cursor-pointer overflow-hidden border-b border-[#2C3E50]/70 bg-[#223140]/80 p-2 text-left focus-visible:ring-2 focus-visible:ring-brand-teal focus-visible:outline-none sm:p-2.5"
                                     >
                                         <img
                                             src={cert.image_url}
