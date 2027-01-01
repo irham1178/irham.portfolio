@@ -60,17 +60,17 @@
         {
             "id": 1,
             "name": "Teknologi",
-            "items": ["Laravel", "React", "Flutter"]
+            "items": ["Laravel", "React"]
         },
         {
             "id": 2,
             "name": "Bahasa Pemrograman",
-            "items": ["HTML", "PHP", "TypeScript", "Dart"]
+            "items": ["HTML", "PHP", "JavaScript", "TypeScript", "Dart"]
         },
         {
             "id": 3,
             "name": "Softskill",
-            "items": ["Critical Thinking", "Leadership", "Creativity"]
+            "items": ["Critical Thinking", "Creativity", "Leadership"]
         },
         {
             "id": 4,
@@ -162,11 +162,11 @@
     "certificates": [
         {
             "id": 4,
-            "title": "Membuat Front-End Untuk Pemula",
+            "title": "Membuat Front-End Web Untuk Pemula",
             "issuer": "Dicoding",
             "year": 2026,
             "image_url": "/media/certificates/xTmTwjFpaqJrMSBJpsi11qPFWpubpICFm6m9GIaj.png",
-            "credential_url": null
+            "credential_url": "https://www.dicoding.com/certificates/MEPJMYR6JP3V"
         },
         {
             "id": 1,
@@ -174,15 +174,15 @@
             "issuer": "Dicoding",
             "year": 2026,
             "image_url": "/media/certificates/4mWB2Yt8sOJOc5caGpLgwl90hhXEYDbWpYAxniWA.png",
-            "credential_url": null
+            "credential_url": "https://www.dicoding.com/certificates/L4PQWGNQ4PO1"
         },
         {
             "id": 3,
-            "title": "Backend Pemula Javascript",
+            "title": "Belajar Back-End Pemula dengan JavaScript",
             "issuer": "Dicoding",
             "year": 2026,
             "image_url": "/media/certificates/pFNrZVmsBkGQlI1JwdeZqLTgcdf30MqP2dPSTWL4.png",
-            "credential_url": null
+            "credential_url": "https://www.dicoding.com/certificates/07Z6Q0O0RZQR"
         },
         {
             "id": 2,
@@ -190,7 +190,7 @@
             "issuer": "Dicoding",
             "year": 2026,
             "image_url": "/media/certificates/95E4v7TJBKiDaw4uxSsHUXrCbpoc6bvCUqUQdpib.png",
-            "credential_url": null
+            "credential_url": "https://www.dicoding.com/certificates/81P2K3R1OXOY"
         },
         {
             "id": 6,
@@ -221,15 +221,15 @@
         "Creativity": "Creativity",
         "Membantu dosen dalam kegiatan perkuliahan serta membantu mahasiswa untuk aktif berdiskusi sehingga mereka lebih mudah memahami topik perkuliahan pada matakuliah Pemrograman Web.": "Assisted the lecturer during classes and encouraged active student discussions to help them better understand course topics in Web Programming.",
         "HTML": "HTML",
-        "Backend Pemula Javascript": "JavaScript Backend for Beginners",
-        "Membuat Front-End Untuk Pemula": "Creating a Front-End for Beginners",
         "Sekretaris OSIS": "Student Council Secretary",
         "Belajar Dasar Pemrograman JavaScript": "Learn the Basics of JavaScript Programming",
         "Teknologi": "Technologies",
         "Pemrograman Dart Dasar": "Basic Dart Programming",
+        "Belajar Back-End Pemula dengan JavaScript": "Learn Back-End Development for Beginners with JavaScript",
         "Cyber Security Dasar": "Basic Cybersecurity",
         "Indonesia (Native)": "Indonesian (Native)",
         "Dart": "Dart",
+        "JavaScript": "JavaScript",
         "React": "React",
         "Leadership": "Leadership",
         "Bahasa Pemrograman": "Programming Languages",
@@ -248,12 +248,12 @@
         "Belajar Dasar Pemrograman Web": "Learn the Basics of Web Programming",
         "Critical Thinking": "Critical Thinking",
         "Asisten Dosen Praktikum": "Practicum Teaching Assistant",
+        "Membuat Front-End Web Untuk Pemula": "Creating a Front-End Web for Beginners",
         "Arab": "Arabic",
         "Bertanggung jawab dalam administrasi organisasi. Menyelesaikan tanggung jawab keorganisasian tanpa satupun pelanggaran administrasi yang terjadi.": "Responsible for the administration of the organization. Fulfilling organizational responsibilities without any administrative violations occurring.",
         "TypeScript": "TypeScript",
         "Mengelola, mengisi, dan menjaga website Lembaga Pers Mahasiswa (LPM) SiGMA, baik dari segi konten maupun keberlangsungan aktivitas pemberitaan.": "Managing, populating, and maintaining the Lembaga Pers Mahasiswa (LPM) SiGMA website, covering both content and ongoing journalism operations.",
         "Website Fakultas Saintek UIN Sultan Maulana Hasanuddin Banten": "Website of the Faculty of Science and Technology, UIN Sultan Maulana Hasanuddin Banten",
-        "Flutter": "Flutter",
         "Memimpin tim pengembang aplikasi website (Laravel + React) Fakultas Sains dan Teknologi UIN Sultan Maulana Hasanuddin yang beranggotakan 3 orang mahasiswa dan saling bekerjasama, serta berkolaborasi dengan pemangku jabatan fungsional fakultas.": "Led a 3-student web application development team (Laravel + React) for the Faculty of Science and Technology at UIN Sultan Maulana Hasanuddin, collaborating closely with faculty functional stakeholders.",
         "Berkontribusi pada pembangunan UI/UX dan Front-end website yang saat ini digunakan sebagai pusat informasi dan web profile organisasi.": "Contributed to the development of the UI/UX and Front-end of the website that is currently used as the organization's information center and web profile.",
         "Kolaborator dalam perancangan dan pembangunan website profil untuk Himpunan Mahasiswa Program Studi (HMPS) Informatika UIN Sultan Maulana Hasanuddin Banten.": "Collaborated on designing and building the profile website for the Informatics Student Association (HMPS) at UIN Sultan Maulana Hasanuddin Banten."

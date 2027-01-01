@@ -130,7 +130,15 @@ class ExportStaticPortfolio extends Command
         File::ensureDirectoryExists($staticPublicRoot.'/media/certificates');
         File::ensureDirectoryExists($staticPublicRoot.'/images');
 
-        foreach (['favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'robots.txt', 'images/profile.png'] as $asset) {
+        foreach ([
+            'favicon.ico',
+            'favicon.png',
+            'apple-touch-icon.png',
+            'robots.txt',
+            'images/profile.png',
+            'images/LogoMaa.png',
+            'images/og-logo.png',
+        ] as $asset) {
             $sourceAsset = public_path($asset);
             if (File::exists($sourceAsset)) {
                 $targetAsset = $staticPublicRoot.'/'.$asset;

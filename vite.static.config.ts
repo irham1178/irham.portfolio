@@ -4,6 +4,10 @@ import tailwindcss from '@tailwindcss/vite';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { defineConfig } from 'vite-plus';
 
+const rawHost =
+    process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL || '';
+const siteOrigin = rawHost ? `https://${rawHost}` : '';
+
 export default defineConfig({
     plugins: [
         react(),
@@ -11,6 +15,12 @@ export default defineConfig({
             presets: [reactCompilerPreset()],
         }),
         tailwindcss(),
+        {
+            name: 'inject-og-site-origin',
+            transformIndexHtml(html) {
+                return html.replaceAll('__SITE_ORIGIN__', siteOrigin);
+            },
+        },
     ],
     resolve: {
         alias: {

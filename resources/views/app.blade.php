@@ -30,9 +30,23 @@
             }
         </style>
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <meta name="description" content="Portofolio Mohammad Irham Fastabie — Fullstack Software Engineer.">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="irham.portfolio">
+        <meta property="og:title" content="Mohammad Irham Fastabie — Fullstack Software Engineer">
+        <meta property="og:description" content="Portofolio proyek aplikasi, pengalaman, keterampilan, dan sertifikat Mohammad Irham Fastabie.">
+        <meta property="og:image" content="{{ url('/images/og-logo.png') }}">
+        <meta property="og:image:type" content="image/png">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="Mohammad Irham Fastabie — Fullstack Software Engineer">
+        <meta name="twitter:description" content="Portofolio proyek aplikasi, pengalaman, keterampilan, dan sertifikat Mohammad Irham Fastabie.">
+        <meta name="twitter:image" content="{{ url('/images/og-logo.png') }}">
+
+        <link rel="icon" href="/favicon.png?v=2" type="image/png">
+        <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 
         @fonts
 
